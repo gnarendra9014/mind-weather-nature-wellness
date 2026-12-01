@@ -1,14 +1,28 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, BedDouble, Flame, Loader2, Pencil, Smile, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/shared/EmptyState";
+import {
+  CATEGORY_LABELS,
+  CHECKIN_TABS,
+  VALID_TABS,
+  formatCheckInSummary,
+} from "@/components/check-ins/checkInMeta";
+import {
+  FoodHabitsFields,
+  HydrationFields,
+  MindfulnessFields,
+} from "@/components/check-ins/ExtraCheckInFields";
+import {
+  ScreenTimeFields,
+  SocialConnectionFields,
+} from "@/components/check-ins/MoreCheckInFields";
 import { mindWeatherApi } from "@/services/api/client";
 import type { CheckInCategory, CheckInEntry } from "@/services/api/types";
 import { toast } from "sonner";
 
-const VALID_TABS: CheckInCategory[] = ["mood", "stress", "sleep", "activity"];
 const EMOTIONAL_STATES = ["Calm & clear", "Focused", "Neutral", "Restless", "Fatigued", "Tense"];
 const STRESS_TRIGGERS = [
   "Upcoming deadlines",
@@ -30,9 +44,9 @@ export const Route = createFileRoute("/check-ins")({
   head: () => ({
     meta: [
       { title: "Daily Check-ins — Mind Weather" },
-      { name: "description", content: "Log daily mood, stress levels, sleep, and physical activity to refine your personal stress baseline." },
+      { name: "description", content: "Log daily mood, stress, sleep, activity, food habits, hydration, mindfulness, screen time, and social connection to refine your personal stress baseline." },
       { property: "og:title", content: "Daily Check-ins — Mind Weather" },
-      { property: "og:description", content: "Log daily mood, stress levels, sleep, and physical activity to refine your personal stress baseline." },
+      { property: "og:description", content: "Log daily mood, stress, sleep, activity, food habits, hydration, mindfulness, screen time, and social connection to refine your personal stress baseline." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -64,6 +78,26 @@ function CheckInsPage() {
   const [activityType, setActivityType] = useState("Brisk Walk");
   const [durationMinutes, setDurationMinutes] = useState("35");
   const [intensity, setIntensity] = useState<"light" | "moderate" | "vigorous">("moderate");
+
+  const [mealQuality, setMealQuality] = useState(7);
+  const [mealsLogged, setMealsLogged] = useState<string[]>(["Breakfast", "Lunch"]);
+  const [foodHabits, setFoodHabits] = useState<string[]>(["Whole foods"]);
+
+  const [waterGlasses, setWaterGlasses] = useState("7");
+  const [caffeineCups, setCaffeineCups] = useState("2");
+  const [hydrationFeeling, setHydrationFeeling] = useState<"dehydrated" | "light" | "hydrated" | "optimal">("hydrated");
+
+  const [mindfulnessPractice, setMindfulnessPractice] = useState("Deep breathing");
+  const [mindfulnessMinutes, setMindfulnessMinutes] = useState("10");
+  const [calmnessAfter, setCalmnessAfter] = useState(8);
+
+  const [screenHours, setScreenHours] = useState("6");
+  const [lateNightScreen, setLateNightScreen] = useState(false);
+  const [digitalFatigue, setDigitalFatigue] = useState(4);
+
+  const [socialType, setSocialType] = useState("Close friends");
+  const [socialMinutes, setSocialMinutes] = useState("45");
+  const [connectionQuality, setConnectionQuality] = useState(8);
 
   const [notes, setNotes] = useState("");
 
@@ -109,6 +143,10 @@ function CheckInsPage() {
     );
   };
 
+  const toggleSelection = (setter: React.Dispatch<React.SetStateAction<string[]>>, value: string) => {
+    setter((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -147,6 +185,92 @@ function CheckInsPage() {
       return;
     }
 
+    if (activeTab === "food") {
+      if (mealQuality < 1 || mealQuality > 10) {
+        setFormError("Meal balance score must be between 1 and 10.");
+        return;
+      }
+      if (mealsLogged.length === 0 && foodHabits.length === 0) {
+        setFormError("Select at least one meal or eating pattern.");
+        return;
+      }
+      saveMutation.mutate({ ...base, mealQuality, mealsLogged, foodHabits });
+      return;
+    }
+
+    if (activeTab === "hydration") {
+      const parsedWater = Number(waterGlasses);
+      const parsedCaffeine = Number(caffeineCups);
+      if (!Number.isFinite(parsedWater) || parsedWater < 0 || parsedWater > 25) {
+        setFormError("Enter a water intake between 0 and 25 glasses.");
+        return;
+      }
+      if (!Number.isFinite(parsedCaffeine) || parsedCaffeine < 0 || parsedCaffeine > 12) {
+        setFormError("Enter a caffeine intake between 0 and 12 cups.");
+        return;
+      }
+      saveMutation.mutate({
+        ...base,
+        waterGlasses: parsedWater,
+        caffeineCups: parsedCaffeine,
+        hydrationFeeling,
+      });
+      return;
+    }
+
+    if (activeTab === "mindfulness") {
+      const parsedMinutes = Number(mindfulnessMinutes);
+      if (!mindfulnessPractice.trim()) {
+        setFormError("Please select a mindfulness practice.");
+        return;
+      }
+      if (!Number.isFinite(parsedMinutes) || parsedMinutes < 1 || parsedMinutes > 240) {
+        setFormError("Duration must be between 1 and 240 minutes.");
+        return;
+      }
+      saveMutation.mutate({
+        ...base,
+        mindfulnessPractice: mindfulnessPractice.trim(),
+        mindfulnessMinutes: parsedMinutes,
+        calmnessAfter,
+      });
+      return;
+    }
+
+    if (activeTab === "screen") {
+      const parsedHours = Number(screenHours);
+      if (!Number.isFinite(parsedHours) || parsedHours < 0 || parsedHours > 24) {
+        setFormError("Enter daily screen time between 0 and 24 hours.");
+        return;
+      }
+      saveMutation.mutate({
+        ...base,
+        screenHours: parsedHours,
+        lateNightScreen,
+        digitalFatigue,
+      });
+      return;
+    }
+
+    if (activeTab === "social") {
+      const parsedMinutes = Number(socialMinutes);
+      if (!socialType.trim()) {
+        setFormError("Please select who you connected with.");
+        return;
+      }
+      if (!Number.isFinite(parsedMinutes) || parsedMinutes < 5 || parsedMinutes > 480) {
+        setFormError("Time spent must be between 5 and 480 minutes.");
+        return;
+      }
+      saveMutation.mutate({
+        ...base,
+        socialType: socialType.trim(),
+        socialMinutes: parsedMinutes,
+        connectionQuality,
+      });
+      return;
+    }
+
     const parsedDuration = Number(durationMinutes);
     if (!activityType.trim()) {
       setFormError("Please enter an activity type.");
@@ -180,10 +304,30 @@ function CheckInsPage() {
       setSleepQuality(entry.sleepQuality ?? 7);
       setBedtime(entry.bedtime ?? "22:45");
       setWakeTime(entry.wakeTime ?? "06:30");
-    } else {
+    } else if (entry.category === "activity") {
       setActivityType(entry.activityType ?? "Walk");
       setDurationMinutes(String(entry.durationMinutes ?? 30));
       setIntensity(entry.intensity ?? "moderate");
+    } else if (entry.category === "food") {
+      setMealQuality(entry.mealQuality ?? 7);
+      setMealsLogged(entry.mealsLogged ?? []);
+      setFoodHabits(entry.foodHabits ?? []);
+    } else if (entry.category === "hydration") {
+      setWaterGlasses(String(entry.waterGlasses ?? 7));
+      setCaffeineCups(String(entry.caffeineCups ?? 2));
+      setHydrationFeeling(entry.hydrationFeeling ?? "hydrated");
+    } else if (entry.category === "mindfulness") {
+      setMindfulnessPractice(entry.mindfulnessPractice ?? "Deep breathing");
+      setMindfulnessMinutes(String(entry.mindfulnessMinutes ?? 10));
+      setCalmnessAfter(entry.calmnessAfter ?? 8);
+    } else if (entry.category === "screen") {
+      setScreenHours(String(entry.screenHours ?? 6));
+      setLateNightScreen(entry.lateNightScreen ?? false);
+      setDigitalFatigue(entry.digitalFatigue ?? 4);
+    } else {
+      setSocialType(entry.socialType ?? "Close friends");
+      setSocialMinutes(String(entry.socialMinutes ?? 45));
+      setConnectionQuality(entry.connectionQuality ?? 8);
     }
     setFormError(null);
   };
@@ -191,13 +335,6 @@ function CheckInsPage() {
   const entries = checkInsQuery.data ?? [];
   const visibleEntries =
     historyFilter === "all" ? entries : entries.filter((item) => item.category === historyFilter);
-
-  const tabConfig = [
-    { id: "mood" as const, label: "Mood", icon: Smile },
-    { id: "stress" as const, label: "Stress", icon: Flame },
-    { id: "sleep" as const, label: "Sleep", icon: BedDouble },
-    { id: "activity" as const, label: "Activity", icon: Activity },
-  ];
 
   return (
     <AppShell>
@@ -209,11 +346,11 @@ function CheckInsPage() {
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           {/* Check-in Form Card */}
           <section className="card-editorial p-6 sm:p-7">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Check-in type">
-              {tabConfig.map(({ id, label, icon: Icon }) => (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Check-in type">
+              {CHECKIN_TABS.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   type="button"
@@ -224,7 +361,7 @@ function CheckInsPage() {
                     setEditingId(null);
                     setFormError(null);
                   }}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                     activeTab === id
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-secondary"
@@ -239,7 +376,7 @@ function CheckInsPage() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
               {editingId ? (
                 <div className="flex items-center justify-between rounded-xl bg-accent px-3.5 py-2 text-xs text-accent-foreground">
-                  <span>Editing existing {activeTab} entry</span>
+                  <span>Editing existing {CATEGORY_LABELS[activeTab]} entry</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -398,6 +535,61 @@ function CheckInsPage() {
                 </>
               ) : null}
 
+              {activeTab === "food" ? (
+                <FoodHabitsFields
+                  mealQuality={mealQuality}
+                  setMealQuality={setMealQuality}
+                  mealsLogged={mealsLogged}
+                  toggleMeal={(meal) => toggleSelection(setMealsLogged, meal)}
+                  foodHabits={foodHabits}
+                  toggleFoodHabit={(habit) => toggleSelection(setFoodHabits, habit)}
+                />
+              ) : null}
+
+              {activeTab === "hydration" ? (
+                <HydrationFields
+                  waterGlasses={waterGlasses}
+                  setWaterGlasses={setWaterGlasses}
+                  caffeineCups={caffeineCups}
+                  setCaffeineCups={setCaffeineCups}
+                  hydrationFeeling={hydrationFeeling}
+                  setHydrationFeeling={setHydrationFeeling}
+                />
+              ) : null}
+
+              {activeTab === "mindfulness" ? (
+                <MindfulnessFields
+                  practice={mindfulnessPractice}
+                  setPractice={setMindfulnessPractice}
+                  minutes={mindfulnessMinutes}
+                  setMinutes={setMindfulnessMinutes}
+                  calmnessAfter={calmnessAfter}
+                  setCalmnessAfter={setCalmnessAfter}
+                />
+              ) : null}
+
+              {activeTab === "screen" ? (
+                <ScreenTimeFields
+                  screenHours={screenHours}
+                  setScreenHours={setScreenHours}
+                  lateNightScreen={lateNightScreen}
+                  setLateNightScreen={setLateNightScreen}
+                  digitalFatigue={digitalFatigue}
+                  setDigitalFatigue={setDigitalFatigue}
+                />
+              ) : null}
+
+              {activeTab === "social" ? (
+                <SocialConnectionFields
+                  socialType={socialType}
+                  setSocialType={setSocialType}
+                  socialMinutes={socialMinutes}
+                  setSocialMinutes={setSocialMinutes}
+                  connectionQuality={connectionQuality}
+                  setConnectionQuality={setConnectionQuality}
+                />
+              ) : null}
+
               <div>
                 <label htmlFor="checkin-notes" className="block text-sm font-medium">
                   Notes <span className="font-normal text-muted-foreground">(Optional)</span>
@@ -418,7 +610,7 @@ function CheckInsPage() {
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {editingId ? "Update Check-in" : `Save ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Check-in`}
+                {editingId ? "Update Check-in" : `Save ${CATEGORY_LABELS[activeTab]} Check-in`}
               </button>
             </form>
           </section>
@@ -428,18 +620,18 @@ function CheckInsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-foreground">Recent Entries</h2>
               <div className="flex flex-wrap gap-1.5">
-                {(["all", "mood", "stress", "sleep", "activity"] as const).map((cat) => (
+                {(["all", ...VALID_TABS] as const).map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setHistoryFilter(cat)}
-                    className={`rounded-full px-3 py-1 text-xs capitalize transition-colors ${
+                    className={`rounded-full px-3 py-1 text-xs transition-colors ${
                       historyFilter === cat
                         ? "bg-primary text-primary-foreground"
                         : "border border-border bg-card text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {cat}
+                    {cat === "all" ? "All" : CATEGORY_LABELS[cat]}
                   </button>
                 ))}
               </div>
@@ -457,8 +649,8 @@ function CheckInsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium capitalize text-foreground">
-                            {item.category}
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                            {CATEGORY_LABELS[item.category]}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
                             {new Date(item.recordedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
@@ -466,10 +658,7 @@ function CheckInsPage() {
                         </div>
 
                         <p className="mt-2 text-sm font-semibold text-foreground">
-                          {item.category === "mood" && `Mood ${item.moodScore}/10 · Energy ${item.energyLevel}/10 (${item.emotionalState})`}
-                          {item.category === "stress" && `Stress ${item.stressLevel}/10${item.triggers?.length ? ` · ${item.triggers.join(", ")}` : ""}`}
-                          {item.category === "sleep" && `${item.sleepHours}h sleep · Quality ${item.sleepQuality}/10 (${item.bedtime}–${item.wakeTime})`}
-                          {item.category === "activity" && `${item.activityType} · ${item.durationMinutes} min (${item.intensity})`}
+                          {formatCheckInSummary(item)}
                         </p>
 
                         {item.notes ? (

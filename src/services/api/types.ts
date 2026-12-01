@@ -2,7 +2,16 @@ export type RiskCategory = "low" | "moderate" | "elevated";
 export type DataOrigin = "measured" | "estimated" | "unavailable";
 export type RecommendationStatus = "pending" | "completed" | "skipped";
 export type RecommendationHelpfulness = "helpful" | "not_helpful" | null;
-export type CheckInCategory = "mood" | "stress" | "sleep" | "activity";
+export type CheckInCategory =
+  | "mood"
+  | "stress"
+  | "sleep"
+  | "activity"
+  | "food"
+  | "hydration"
+  | "mindfulness"
+  | "screen"
+  | "social";
 export type ThemeMode = "light" | "dark";
 
 export interface UserProfile {
@@ -154,6 +163,26 @@ export interface CheckInEntry {
   activityType?: string;
   durationMinutes?: number;
   intensity?: "light" | "moderate" | "vigorous";
+  // Food habits fields
+  mealQuality?: number;
+  mealsLogged?: string[];
+  foodHabits?: string[];
+  // Hydration fields
+  waterGlasses?: number;
+  caffeineCups?: number;
+  hydrationFeeling?: "dehydrated" | "light" | "hydrated" | "optimal";
+  // Mindfulness fields
+  mindfulnessPractice?: string;
+  mindfulnessMinutes?: number;
+  calmnessAfter?: number;
+  // Screen time fields
+  screenHours?: number;
+  lateNightScreen?: boolean;
+  digitalFatigue?: number;
+  // Social connection fields
+  socialType?: string;
+  socialMinutes?: number;
+  connectionQuality?: number;
   // Common
   notes?: string;
 }

@@ -214,6 +214,11 @@ export const DEFAULT_CHECKINS: CheckInEntry[] = [
   { id: "chk_4", category: "activity", recordedAt: "2026-11-29T17:45:00Z", activityType: "Brisk Forest Walk", durationMinutes: 42, intensity: "moderate", notes: "Cleared my head after desk hours." },
   { id: "chk_5", category: "sleep", recordedAt: "2026-11-29T07:15:00Z", sleepHours: 6.9, sleepQuality: 6, bedtime: "23:20", wakeTime: "06:15", notes: "Stayed up reading later than planned." },
   { id: "chk_6", category: "stress", recordedAt: "2026-11-27T19:30:00Z", stressLevel: 6, triggers: ["Back-to-back meetings", "Short sleep"], notes: "Afternoon fatigue built up around 16:00." },
+  { id: "chk_7", category: "food", recordedAt: "2026-11-30T13:15:00Z", mealQuality: 8, mealsLogged: ["Breakfast", "Lunch"], foodHabits: ["Whole foods", "Mindful eating"], notes: "Warm oats in the morning and a balanced grain bowl for lunch." },
+  { id: "chk_8", category: "hydration", recordedAt: "2026-11-29T16:30:00Z", waterGlasses: 7, caffeineCups: 2, hydrationFeeling: "hydrated", notes: "Switched to herbal tea after 14:00." },
+  { id: "chk_9", category: "mindfulness", recordedAt: "2026-11-28T21:00:00Z", mindfulnessPractice: "Deep breathing", mindfulnessMinutes: 12, calmnessAfter: 8, notes: "Slow 4-6 breathing before reading." },
+  { id: "chk_10", category: "screen", recordedAt: "2026-11-29T21:40:00Z", screenHours: 6.5, lateNightScreen: false, digitalFatigue: 4, notes: "Put phone on Do Not Disturb after 21:00." },
+  { id: "chk_11", category: "social", recordedAt: "2026-11-28T18:30:00Z", socialType: "Close friends", socialMinutes: 75, connectionQuality: 9, notes: "Relaxed dinner and walk with friends." },
 ];
 
 export const DEMO_INSIGHTS: InsightsResponse = {

@@ -26,7 +26,7 @@ const NAV_ITEMS = [
   { label: "Personal Baseline", to: "/baseline" as const, icon: Activity, keywords: "sleep hrv mood normal range" },
   { label: "Prevention Plan", to: "/prevention" as const, icon: Leaf, keywords: "actions recommendations habits" },
   { label: "Insights & History", to: "/insights" as const, icon: BarChart3, keywords: "trends charts outcomes history" },
-  { label: "Daily Check-ins", to: "/check-ins" as const, icon: ClipboardCheck, keywords: "log mood stress sleep activity" },
+  { label: "Daily Check-ins", to: "/check-ins" as const, icon: ClipboardCheck, keywords: "log mood stress sleep activity food habits hydration mindfulness screen time social connection" },
   { label: "Profile & Settings", to: "/settings" as const, icon: Settings, keywords: "account privacy export theme" },
 ];
 

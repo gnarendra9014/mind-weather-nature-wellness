@@ -1,5 +1,5 @@
 import { apiConfig } from "./config";
-import { DEMO_BASELINE, DEMO_FORECAST, DEMO_INSIGHTS, demoStore } from "./mockStore";
+import { DEFAULT_CHECKINS, DEMO_BASELINE, DEMO_FORECAST, DEMO_INSIGHTS, demoStore } from "./mockStore";
 import type {
   AuthResponse,
   BaselineResponse,
@@ -140,7 +140,7 @@ export const mindWeatherApi = {
     const checkIns = demoStore.getCheckIns();
     return {
       ...DEMO_BASELINE,
-      daysObserved: DEMO_BASELINE.daysObserved + Math.max(0, checkIns.length - 6),
+      daysObserved: DEMO_BASELINE.daysObserved + Math.max(0, checkIns.length - DEFAULT_CHECKINS.length),
     };
   },
 
