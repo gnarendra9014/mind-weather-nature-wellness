@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+
+- **API service boundary.** Keep all backend calls and demo mock responses inside `src/services/api/` (`client.ts`, `config.ts`, `mockStore.ts`, `types.ts`) so the frontend can switch cleanly between labelled demo data and an external Python FastAPI + PostgreSQL stress prediction engine via `VITE_API_BASE_URL` and `VITE_USE_MOCK_API`.
+- **Prediction honesty.** Never run fabricated ML calculations or hardcode prediction logic in UI components; render probabilities and uncertainty ranges only when returned by the API service and distinguish `measured`, `estimated`, and `unavailable` signals.
+- **Editorial visual system.** Keep all light/dark theme colors in `oklch` semantic tokens inside `src/styles.css` with DM Serif Display and DM Sans loaded via `<link>` in `src/routes/__root.tsx`, and avoid placing photographs behind charts or numerical tables.

@@ -244,7 +244,14 @@ function DashboardPage() {
                     <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="dayLabel" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
+                <XAxis
+                  dataKey="dayLabel"
+                  interval={0}
+                  padding={{ left: 32, right: 32 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "var(--card)",

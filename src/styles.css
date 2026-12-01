@@ -207,9 +207,9 @@
   background: linear-gradient(
     90deg,
     var(--card) 0%,
-    var(--card) 38%,
-    color-mix(in oklab, var(--card) 72%, transparent) 60%,
-    color-mix(in oklab, var(--card) 14%, transparent) 100%
+    var(--card) 48%,
+    color-mix(in oklab, var(--card) 82%, transparent) 68%,
+    color-mix(in oklab, var(--card) 18%, transparent) 100%
   );
 }
 
